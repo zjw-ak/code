@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang = "en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG 智能问答系统</title>
+     <!-- 原有：引入样式文件（保留不修改） -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script type="text/javascript" src="https://lf1-cdn-tos.bytegoofy.com/goofy/lark/op/h5-js-sdk-1.5.16.js"></script>
+    <body>
+    <div class="app-container">
+        <!-- 原有：头部区域（保留不修改） -->
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa fa-comments-o" aria-hidden="true"></i>
+                <h1>RAG 智能问答系统</h1>
+            </div>
+            <div class="header-actions">  <!-- 新增 -->
+                 <a href="/templates/knowledge.html" class="knowledge-btn">
+                    <i class="fa fa-database" aria-hidden="true"></i> 知识库管理
+                </a>
+            </div>    
+            <div class="system-status">
+                <span id="health-status" class="status-loading">
+                    <i class="fa fa-spinner fa-spin" aria-hidden="true"></i> 检查系统状态中...
+                </span>
+            </div>
+        </header>
+        <!-- 原有：主体内容区（保留不修改） -->
+        <main class="app-main">
+             <!-- 历史记录侧边栏 -->
+            <div class="history-sidebar">
+                <h3>历史对话</h3>
+                <div id="session-list" class="session-list">
+                    <div class="empty-tip">暂无历史对话</div>
+                </div>
+            </div>
+            <!-- 原有聊天容器 -->        
+            <div class="chat-container">
+                <div id="chat-history" class="chat-history">
+                    <div class="system-message">
+                        <p>欢迎使用RAG智能问答系统！请输入您的问题（支持中英文），系统将基于飞书文档内容为您解答。</p>
+                    </div>
+                </div>
+                <!-- 原有输入区域 -->
+                <div class="chat-input-area">
+                    <textarea 
+                        id="question-input" 
+                        placeholder="请输入您的问题..." 
+                        rows="3"
+                    ></textarea>
+                    <div class="input-footer">
+                        <span id="char-count">0/10000</span>
+                        <div class="input-actions">  <!-- 新增容器，包裹按钮 -->
+                            <button id="submit-btn" class="submit-btn">
+                                <i class="fa fa-paper-plane" aria-hidden="true"></i> 提交查询
+                            </button>
+                            <button id="voice-btn" class="submit-btn">  <!-- 新增语音按钮 -->
+                                <i class="fa fa-microphone" aria-hidden="true"></i> 语音输入
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- 原有：底部区域（保留不修改） -->
+        <footer class="app-footer">
+            <p>&copy; 2024 RAG 智能问答系统 | 基于 LangChain + Flask 开发</p>
+        </footer>
+    </div>
+    <!-- 原有：JavaScript逻辑（保留不修改） -->
+    <script>
+        // DOM元素获取
+        const healthStatusEl = document.getElementById('health-status');
+        const chatHistoryEl = document.getElementById('chat-history');
+        const questionInputEl = document.getElementById('question-input');
+        const submitBtnEl = document.getElementById('submit-btn');
+        const charCountEl = document.getElementById('char-count');
+        let currentSessionId = null;  // 当前会话ID
+
+        // 加载历史会话列表
+        async function loadSessionList() {
+            const res = await fetch('/api/session/list');
+            const sessions = await res.json();
+            const listEl = document.getElementById('session-list');
+            if (sessions.length === 0) {
+                listEl.innerHTML = '<div class="empty-tip">暂无历史对话</div>';
+                return;
+            }
+            listEl.innerHTML = sessions.map(session => `
+                <div class="session-item" data-id="${session.session_id}">
+                    ${session.title}
+                    <span class="time">${session.create_time}</span>
+                </div>
+            `).join('');
+            // 绑定点击事件
+            document.querySelectorAll('.session-item').forEach(item => {
+                item.addEventListener('click', async () => {
+                    currentSessionId = item.dataset.id;
+                    // 加载会话消息
+                    const detailRes = await fetch(`/api/session/${currentSessionId}`);
+                    const messages = await detailRes.json();
+                    // 渲染历史消息
+                    chatHistoryEl.innerHTML = messages.messages.map(msg => `
+                        <div class="message ${msg.sender === 'user' ? 'user-message' : 'system-message'}">
+                            <div class="message-avatar">
+                                <i class="fa ${msg.sender === 'user' ? 'fa-user' : 'fa-robot'}"></i>
+                            </div>
+                            <div class="message-content">${msg.content}</div>
+                        </div>
+                    `).join('');
+                    chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+                });
+            });
+        }
+
+        // 初始化加载历史记录
+        loadSessionList();
+  
+        // 原有：输入字符计数（保留不修改）
+        questionInputEl.addEventListener('input', () => {
+            const length = questionInputEl.value.length;
+            charCountEl.textContent = `${length}/10000`;
+            if (length > 10000) {
+                charCountEl.style.color = '#e53935';
+            } else {
+                charCountEl.style.color = '#666';
+            }
+        });
+
+        // 新增：语音识别相关变量
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = SpeechRecognition ? new SpeechRecognition() : null;
+        const voiceBtnEl = document.getElementById('voice-btn');
+        let isListening = false;
+    
+        // 初始化语音识别配置（仅当浏览器支持时）
+        if (recognition) {
+            recognition.lang = 'zh-CN';  // 设置识别语言为中文
+            recognition.interimResults = false;  // 不显示中间结果
+    
+            // 语音识别开始事件
+            recognition.onstart = () => {
+                isListening = true;
+                voiceBtnEl.innerHTML = '<i class="fa fa-microphone-slash" aria-hidden="true"></i> 停止录音';
+                voiceBtnEl.style.backgroundColor = '#e53935';  // 红色提示录音中
+            };
+    
+            // 语音识别结果事件
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                questionInputEl.value = transcript;  // 将识别文本填充到输入框
+                charCountEl.textContent = `${transcript.length}/10000`;
+            };
+    
+            // 语音识别结束事件
+            recognition.onend = () => {
+                isListening = false;
+                voiceBtnEl.innerHTML = '<i class="fa fa-microphone" aria-hidden="true"></i> 语音输入';
+                voiceBtnEl.style.backgroundColor = '#2f54eb';  // 恢复蓝色
+            };
+        }
+    
+        // 语音按钮点击事件
+        voiceBtnEl.addEventListener('click', () => {
+            if (!recognition) {
+                alert('当前浏览器不支持语音识别功能，请使用Chrome或Edge浏览器！');
+                return;
+            }
+            if (isListening) {
+                recognition.stop();  // 停止录音
+            } else {
+                recognition.start();  // 开始录音
+            }
+        });
+    
+        // 新增：语音播放功能（大模型返回答案后调用）
+        function speakText(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            window.speechSynthesis.speak(utterance);
+        }
+    
+        // 修改原有提交逻辑：返回答案后自动播放
+        submitBtnEl.addEventListener('click', async () => {
+            const question = questionInputEl.value.trim();
+            if (!question) {
+                alert('请输入您的问题后再提交！');
+                return;
+            }
+            if (question.length > 10000) {
+                alert('问题长度不能超过10000个字符，请精简后再提交！');
+                return;
+            }
+            questionInputEl.value = '';
+            charCountEl.textContent = '0/10000';
+            const userMessageEl = document.createElement('div');
+            userMessageEl.className = 'message user-message';
+            userMessageEl.innerHTML = `
+                <div class="message-avatar"><i class="fa fa-user" aria-hidden="true"></i></div>
+                <div class="message-content">${question}</div>
+            `;
+            chatHistoryEl.appendChild(userMessageEl);
+            chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            const loadingEl = document.createElement('div');
+            loadingEl.className = 'message system-message loading';
+            loadingEl.innerHTML = `
+                <div class="message-avatar"><i class="fa fa-robot" aria-hidden="true"></i></div>
+                <div class="message-content">
+                    <i class="fa fa-spinner fa-spin" aria-hidden="true"></i> 正在生成答案...
+                </div>
+            `;
+            chatHistoryEl.appendChild(loadingEl);
+            chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question }),
+                });
+                const data = await response.json();
+                chatHistoryEl.removeChild(loadingEl);
+                if (response.ok) {
+                    const answerMessageEl = document.createElement('div');
+                    answerMessageEl.className = 'message system-message';
+                    const formattedAnswer = data.answer.replace(/\n/g, '<br>');
+                    answerMessageEl.innerHTML = `
+                        <div class="message-avatar"><i class="fa fa-robot" aria-hidden="true"></i></div>
+                        <div class="message-content">${formattedAnswer}</div>
+                    `;
+                    chatHistoryEl.appendChild(answerMessageEl);
+                } else {
+                    const errorMessageEl = document.createElement('div');
+                    errorMessageEl.className = 'message system-message error';
+                    errorMessageEl.innerHTML = `
+                        <div class="message-avatar"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></div>
+                        <div class="message-content">${data.error || '获取答案失败，请稍后重试'}</div>
+                    `;
+                    chatHistoryEl.appendChild(errorMessageEl);
+                }
+                chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            } catch (error) {
+                chatHistoryEl.removeChild(loadingEl);
+                const errorMessageEl = document.createElement('div');
+                errorMessageEl.className = 'message system-message error';
+                errorMessageEl.innerHTML = `
+                    <div class="message-avatar"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></div>
+                    <div class="message-content">网络错误，无法连接服务器，请检查网络后重试</div>
+                `;
+                chatHistoryEl.appendChild(errorMessageEl);
+                chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            }
+        });
+
+        // 原有：Enter键提交（保留不修改）
+        questionInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitBtnEl.click();
+            }
+        });
+
+
+
+
+        // 修改提交逻辑：传递session_id
+        submitBtnEl.addEventListener('click', async () => {
+            const question = questionInputEl.value.trim();
+            const response = await fetch('/query', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    question: question,
+                    session_id: currentSessionId  // 传递当前会话ID
+                })
+            });
+            const data = await response.json();
+            currentSessionId = data.session_id;  // 更新会话ID
+            loadSessionList();  // 刷新历史列表
+            // 原有消息渲染逻辑...
+        });
+
+        
+                   
+        
+    </script>
+</body>
+</head>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库管理</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.staticfile.org/jquery/1.10.2/jquery.min.js"></script>
+    <script src="/static/js/knowledge.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa fa-database" aria-hidden="true"></i>
+                <h1>知识库管理</h1>
+            </div>
+            <!-- <div class="header-actions">
+                <a href="/" class="back-btn">
+                    <i class="fa fa-arrow-left" aria-hidden="true"></i> 返回问答
+                </a>
+            </div> -->
+        </header>
+
+        <!-- 上传区域 -->
+        <div class="upload-section">
+            <h2>上传数据库</h2>
+            <div class="upload-form">
+                <!-- 文件上传区域（默认显示） -->
+                <div id="file-upload-area" class="form-group">
+                    <label for="file-upload">选择文件：</label>
+                    <input type="file" id="file-upload" class="form-control" accept=".txt,.pdf,.docx">
+                </div>
+                <div class="form-group">
+                    <label for="resource-name">知识库说明：</label>
+                    <input type="text" id="resource-name" class="form-control" placeholder="请为知识库说明">
+                </div>
+
+                <button id="upload-btn" class="submit-btn">
+                    <i class="fa fa-upload" aria-hidden="true"></i> 上传
+                </button>
+            </div>
+        </div>
+
+        <!-- 知识库列表 -->
+        <div class="knowledge-list-section">
+            <h2>已上传知识库</h2>
+            <div id="knowledge-table-container">
+                <table id="knowledge-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>类型</th>
+                            <th>知识库说明</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="knowledge-list">
+                        <!-- 动态加载数据 -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="empty-state">
+                <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+                <p>暂无上传的知识库资源</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>     
+<button class="action-btn download-btn" onclick="downloadResource('${encodeURIComponent(item.name)}')">
+    <i class="fa fa-download" aria-hidden="true"></i> 下载
+</button>
+<label for="resource-type">资源类型：</label>

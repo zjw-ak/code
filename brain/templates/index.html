@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>类人脑记忆智能对话系统</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "Segoe UI", sans-serif;
+        }
+        :root {
+            --primary: #165DFF;
+            --primary-light: #36BFFA;
+            --secondary: #0F172A;
+            --dark: #0A0F1F;
+            --dark-light: #1E293B;
+            --muted: #64748B;
+            --light: #F8FAFC;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --hover-shadow: 0 12px 40px rgba(22, 93, 255, 0.15);
+            --transition: all 0.3s ease;
+        }
+        body {
+            background-color: var(--secondary);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        button, textarea, input {
+            background: none;
+            border: none;
+            outline: none;
+            color: inherit;
+            font-family: inherit;
+        }
+        button {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .rounded-lg { border-radius: 8px; }
+        .rounded-xl { border-radius: 12px; }
+        .shadow { box-shadow: var(--shadow); }
+        .hover-shadow:hover { box-shadow: var(--hover-shadow); }
+        .bg-dark { background-color: var(--dark); }
+        .bg-dark-light { background-color: var(--dark-light); }
+        .bg-primary-gradient { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); 
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .transition { transition: var(--transition); }
+
+        /* 导航栏 */
+        .navbar {
+            background-color: rgba(10, 15, 31, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(22, 93, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 12px 0;
+        }
+        .navbar .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .navbar .logo i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .navbar .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        .navbar .nav-links a.active {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .navbar .nav-links a:hover {
+            color: var(--primary);
+        }
+        .navbar .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: medium;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+            padding: 24px 0;
+        }
+
+        /* 侧边栏（记忆列表） */
+        .sidebar {
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            height: calc(100vh - 120px);
+            position: sticky;
+            top: 80px;
+        }
+        .sidebar h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar h3 i {
+            color: var(--primary);
+        }
+        .sidebar-search {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .sidebar-search input {
+            width: 100%;
+            padding: 10px 12px 10px 32px;
+            border: 1px solid rgba(22, 93, 255, 0.2);
+            border-radius: 8px;
+            background-color: rgba(10, 15, 31, 0.8);
+            font-size: 14px;
+        }
+        .sidebar-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .memories-list {
+            max-height: calc(100% - 100px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .memory-item {
+            background-color: rgba(10, 15, 31, 0.8);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .memory-item:hover {
+            border-color: var(--primary);
+            background-color: rgba(22, 93, 255, 0.1);
+        }
+        .memory-item.knowledge {
+            border-left: 3px solid var(--primary-light);
+        }
+        .memory-item.scene {
+            border-left: 3px solid var(--primary);
+        }
+        .memory-item .memory-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .memory-item .memory-type {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .memory-item .memory-weight {
+            font-size: 12px;
+            color: var(--primary);
+        }
+        .memory-item .memory-content {
+            font-size: 14px;
+            color: var(--light);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 对话区域 */
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .chat-header {
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .chat-header h2 {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        .chat-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .chat-messages {
+            flex: 1;
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .message {
+            max-width: 80%;
+            display: flex;
+            gap: 12px;
+        }
+        .message.user {
+            align-self: flex-end;
+        }
+        .message.ai {
+            align-self: flex-start;
+        }
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .message.user .message-avatar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        }
+        .message.ai .message-avatar {
+            background-color: var(--dark-light);
+            border: 1px solid rgba(22, 93, 255, 0.2);
+        }
+        .message-content {
+            background-color: var(--dark-light);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+        .message.user .message-content {
+            background: linear-gradient(135deg, rgba(22, 93, 255, 0.2) 0%, rgba(54, 191, 250, 0.2) 100%);
+            border: 1px solid rgba(22, 93, 255, 0.3);
+        }
+        .message-text {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .message-time {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+            text-align: right;
+        }
+        .chat-input {
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .chat-input textarea {
+            flex: 1;
+            background-color: rgba(10, 15, 31, 0.8);
+            border: 1px solid rgba(22, 93, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            resize: none;
+            height: 80px;
+            font-size: 14px;
+        }
+        .chat-input textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1);
+        }
+        .send-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 8px;
+            padding: 0 20px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .send-btn:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-2px);
+        }
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 底部 */
+        .footer {
+            background-color: rgba(10, 15, 31, 0.8);
+            border-top: 1px solid rgba(22, 93, 255, 0.2);
+            padding: 16px 0;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: auto;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="navbar">
+        <div class="container flex justify-between items-center">
+            <div class="logo">
+                <i class="fa-solid fa-brain"></i>
+                <h1 class="text-gradient">类人脑记忆智能对话系统</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="/" class="active">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>对话</span>
+                </a>
+                <a href="/knowledge">
+                    <i class="fa-solid fa-database"></i>
+                    <span>知识库</span>
+                </a>
+                <div class="user-avatar">
+                    <span>U1</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content container">
+        <!-- 侧边栏（记忆列表） -->
+        <aside class="sidebar">
+            <h3>
+                <i class="fa-solid fa-memory"></i>
+                关联记忆
+            </h3>
+            <div class="sidebar-search">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" placeholder="搜索记忆..." id="memory-search">
+            </div>
+            <div class="memories-list scrollbar-hide" id="memories-list">
+                <div style="text-align:center; padding:20px; color:var(--muted);">
+                    发送消息查看关联记忆
+                </div>
+            </div>
+        </aside>
+
+        <!-- 对话区域 -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <h2>智能对话</h2>
+                <p>基于类人脑记忆模型，结合上下文与知识库回答你的问题</p>
+            </div>
+            <div class="chat-messages scrollbar-hide" id="chat-messages">
+                <!-- 欢迎消息 -->
+                <div class="message ai">
+                    <div class="message-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="message-content">
+                        <div class="message-text">
+
+                            你好！我是基于类人脑记忆模型的智能助手，会记住我们的对话并结合知识库回答你的问题。
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input">
+                    <textarea placeholder="输入你的问题..." id="message-input"></textarea>
+                    <button class="send-btn" id="send-btn">
+                        <span>发送</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    
+        <!-- 底部 -->
+        <footer class="footer">
+            <div class="container">
+                <p>© 2025 类人脑记忆智能对话系统 | 基于RAG+艾宾浩斯记忆模型构建</p>
+            </div>
+        </footer>
+    
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const messageInput = document.getElementById('message-input');
+                const sendBtn = document.getElementById('send-btn');
+                const chatMessages = document.getElementById('chat-messages');
+                const memoriesList = document.getElementById('memories-list');
+                const memorySearch = document.getElementById('memory-search');
+                
+                let isSending = false;
+                let prevMemId = null; // 记录上一条记忆ID（顺序关联）
+                
+                // 发送消息
+                sendBtn.addEventListener('click', sendMessage);
+                messageInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        sendMessage();
+                    }
+                });
+                
+                // 搜索记忆
+                memorySearch.addEventListener('input', filterMemories);
+                
+                // 发送消息核心逻辑
+                async function sendMessage() {
+                    const content = messageInput.value.trim();
+                    if (!content || isSending) return;
+                    
+                    // 标记发送中
+                    isSending = true;
+                    sendBtn.disabled = true;
+                    sendBtn.innerHTML = '<div class="loading"></div>';
+                    
+                    // 添加用户消息
+                    addMessageToChat('user', content);
+                    messageInput.value = '';
+                    
+                    try {
+                        // 调用对话接口
+                        const response = await fetch('/api/chat', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                user_input: content,
+                                user_id: 'user_001',
+                                prev_mem_id: prevMemId,
+                                topic_id: Math.random().toString(36).substr(2, 9)
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        if (data.code === 200) {
+                            // 添加AI回复
+                            addMessageToChat('ai', data.data.ai_response);
+                            // 更新上一条记忆ID
+                            prevMemId = data.data.new_mem_id;
+                            // 更新关联记忆列表
+                            updateSidebarMemories(data.data.related_memories);
+                        } else {
+                            addMessageToChat('ai', `❌ 出错了：${data.msg}`);
+                        }
+                    } catch (error) {
+                        addMessageToChat('ai', `❌ 网络错误：${error.message}`);
+                    } finally {
+                        // 恢复按钮状态
+                        isSending = false;
+                        sendBtn.disabled = false;
+                        sendBtn.innerHTML = '<span>发送</span>';
+                        // 滚动到底部
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                }
+                
+                // 添加消息到聊天窗口
+                function addMessageToChat(role, content) {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = `message ${role}`;
+                    
+                    const avatarIcon = role === 'user' ? 'fa-user' : 'fa-robot';
+                    const timeStr = new Date().toLocaleTimeString('zh-CN', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    messageDiv.innerHTML = `
+                        <div class="message-avatar">
+                            <i class="fa-solid ${avatarIcon}"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">${escapeHtml(content)}</div>
+                            <div class="message-time">${timeStr}</div>
+                        </div>
+                    `;
+                    chatMessages.appendChild(messageDiv);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+                
+                // 更新侧边栏记忆列表
+                function updateSidebarMemories(memories) {
+                    if (!memories || memories.length === 0) {
+                        memoriesList.innerHTML = `
+                            <div style="text-align:center; padding:20px; color:var(--muted);">
+                                暂无关联记忆
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    memoriesList.innerHTML = '';
+                    memories.forEach(mem => {
+                        const memType = mem.memory_type === 'knowledge' ? '知识库' : '对话记忆';
+                        const memClass = mem.memory_type === 'knowledge' ? 'knowledge' : 'scene';
+                        const weight = mem.weight ? mem.weight.toFixed(2) : '1.00';
+                        
+                        const memItem = document.createElement('div');
+                        memItem.className = `memory-item ${memClass}`;
+                        memItem.innerHTML = `
+                            <div class="memory-header">
+                                <span class="memory-type">${memType}</span>
+                                <span class="memory-weight">权重：${weight}</span>
+                            </div>
+                            <div class="memory-content">${escapeHtml(mem.content_summary || mem.content)}</div>
+                        `;
+                        // 点击记忆项触发操作（可选）
+                        memItem.addEventListener('click', () => {
+                            messageInput.value = `参考记忆：${mem.content_summary || mem.content.substring(0, 50)}`;
+                        });
+                        memoriesList.appendChild(memItem);
+                    });
+                }
+                
+                // 过滤记忆列表
+                function filterMemories() {
+                    const keyword = memorySearch.value.trim().toLowerCase();
+                    const memItems = memoriesList.querySelectorAll('.memory-item');
+                    
+                    if (keyword === '') {
+                        memItems.forEach(item => item.style.display = 'block');
+                        return;
+                    }
+                    
+                    memItems.forEach(item => {
+                        const content = item.querySelector('.memory-content').textContent.toLowerCase();
+                        if (content.includes(keyword)) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+                
+                // HTML转义（防止XSS）
+                function escapeHtml(unsafe) {
+                    return unsafe
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/"/g, "&quot;")
+                        .replace(/'/g, "&#039;");
+                }
+            });
+        </script>
+    </body>
+    </html>

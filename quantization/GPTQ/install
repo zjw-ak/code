@@ -1,0 +1,6 @@
+# 卸载冲突库
+pip uninstall -y auto-gptq
+# 安装适配CUDA 12.1（最通用，99%GPU可用）
+pip install auto-gptq --extra-index-url https://huggingface.github.io/autogptq-index/whl/cu121/
+# 安装配套依赖
+pip install torch transformers==4.41.0 safetensors psutil

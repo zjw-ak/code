@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库管理</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script src="https://cdn.staticfile.org/jquery/1.10.2/jquery.min.js"></script>
+    <script src="/static/js/knowledge.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="logo">
+                <i class="fa fa-database" aria-hidden="true"></i>
+                <h1>知识库管理</h1>
+            </div>
+        </header>
+
+        <!-- 上传区域 -->
+        <div class="upload-section">
+            <h2>上传资源</h2>
+            <div class="upload-form">
+                <!-- 资源类型选择 -->
+                <div class="form-group">
+                    <label for="resource-type">资源类型：</label>
+                    <select id="resource-type" class="form-control">
+                        <option value="document">文档文件</option>
+                        <option value="video">视频文件</option>
+                    </select>
+                </div>
+                <!-- 文件上传区域 -->
+                <div id="file-upload-area" class="form-group">
+                    <label for="file-upload">选择文件：</label>
+                    <input type="file" id="file-upload" class="form-control" accept=".txt,.pdf,.docx,.mp4,.avi,.mov,.mkv,.flv,.wmv,.webm">
+                </div>
+                <div class="form-group">
+                    <label for="resource-name">资源说明：</label>
+                    <input type="text" id="resource-name" class="form-control" placeholder="请输入资源说明（如：产品操作指南）">
+                </div>
+
+                <button id="upload-btn" class="submit-btn">
+                    <i class="fa fa-upload" aria-hidden="true"></i> 上传
+                </button>
+            </div>
+        </div>
+
+        <!-- 知识库列表 -->
+        <div class="knowledge-list-section">
+            <h2>已上传资源</h2>
+            <div id="knowledge-table-container">
+                <table id="knowledge-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名称</th>
+                            <th>类型</th>
+                            <th>资源说明</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="knowledge-list">
+                        <!-- 动态加载数据 -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="empty-state" class="empty-state">
+                <i class="fa fa-folder-open-o" aria-hidden="true"></i>
+                <p>暂无上传的资源</p>
+            </div>
+        </div>
+
+        <!-- 视频播放弹窗 -->
+        <div id="video-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-btn">&times;</span>
+                <div class="video-player-container">
+                    <video id="video-player" controls width="100%" height="auto" preload="metadata">
+                        您的浏览器不支持HTML5视频播放，请升级浏览器
+                    </video>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

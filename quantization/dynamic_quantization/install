@@ -1,0 +1,1 @@
+pip install torch transformers accelerate bitsandbytes==0.43.3 safetensors

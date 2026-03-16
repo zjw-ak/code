@@ -1,0 +1,547 @@
+/* 全局样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Microsoft YaHei', 'Arial', sans-serif;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* 容器样式 */
+.app-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* 头部样式 */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo i {
+    font-size: 24px;
+    color: #2f54eb;
+}
+
+.logo h1 {
+    font-size: 20px;
+    color: #2f54eb;
+    font-weight: 600;
+}
+
+.system-status {
+    font-size: 14px;
+}
+
+.status-loading {
+    color: #faad14;
+}
+
+.status-success {
+    color: #52c41a;
+}
+
+.status-error {
+    color: #e53935;
+}
+
+/* 主体内容样式 */
+.app-main {
+    display: flex;
+    gap: 20px;
+    flex: 1;
+}
+
+/* 聊天容器样式 */
+.chat-container {
+    flex: 1;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.chat-history {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+    background-color: #fafbfc;
+}
+
+/* 消息样式 */
+.message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    max-width: 90%;
+}
+
+.user-message {
+    margin-left: auto;
+    flex-direction: row-reverse;
+}
+
+.system-message {
+    margin-right: auto;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #e8f0fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.user-message .message-avatar {
+    background-color: #2f54eb;
+    color: #fff;
+}
+
+.system-message.error .message-avatar {
+    background-color: #fff2e8;
+    color: #e53935;
+}
+
+.message-avatar i {
+    font-size: 18px;
+}
+
+.message-content {
+    padding: 12px 18px;
+    border-radius: 16px;
+    background-color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.user-message .message-content {
+    background-color: #2f54eb;
+    color: #fff;
+}
+
+.system-message.error .message-content {
+    background-color: #fff2e8;
+    color: #e53935;
+}
+
+.system-message.loading .message-content {
+    background-color: #f5f5f5;
+}
+
+/* 输入区域样式 */
+.chat-input-area {
+    padding: 20px;
+    border-top: 1px solid #f0f0f0;
+}
+
+#question-input {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    resize: none;
+    font-size: 15px;
+    transition: border-color 0.3s;
+}
+
+#question-input:focus {
+    outline: none;
+    border-color: #2f54eb;
+    box-shadow: 0 0 0 2px rgba(47, 84, 235, 0.1);
+}
+
+.input-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #666;
+}
+
+.submit-btn {
+    padding: 8px 20px;
+    background-color: #2f54eb;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.submit-btn:hover {
+    background-color: #1d4ed8;
+}
+
+.submit-btn i {
+    font-size: 16px;
+}
+
+/* 侧边栏样式 */
+.sidebar {
+    width: 320px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.sidebar-header {
+    padding: 18px 25px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.sidebar-header h3 {
+    font-size: 16px;
+    color: #333;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-header i {
+    color: #2f54eb;
+}
+
+.sidebar-content {
+    padding: 25px;
+}
+
+.doc-list {
+    list-style: none;
+    margin-bottom: 25px;
+}
+
+.doc-list li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.doc-icon {
+    color: #2f54eb;
+    margin-top: 3px;
+}
+
+.doc-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.doc-url {
+    font-size: 13px;
+    color: #666;
+    word-break: break-all;
+}
+
+.model-info h4 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #333;
+}
+
+.model-info i {
+    color: #2f54eb;
+}
+
+.model-info ul {
+    list-style: none;
+    font-size: 14px;
+    color: #666;
+}
+
+.model-info li {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.model-info li::before {
+    content: "•";
+    color: #2f54eb;
+    font-size: 16px;
+}
+
+/* 底部样式 */
+.app-footer {
+    padding: 15px 0;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+    margin-top: 20px;
+}
+
+/* 知识库页面样式 */
+.upload-section, .knowledge-list-section {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.upload-section h2, .knowledge-list-section h2 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #333;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+/* 新增表格布局样式 */
+#knowledge-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+#knowledge-table th,
+#knowledge-table td {
+    padding: 12px;
+    border: 1px solid #ddd; /* 为所有单元格添加边框，实现有线隔开 */
+}
+#knowledge-table th {
+    text-align: center; /* 字段名称居中 */
+    background-color: #87CEEB; /* 字段行背景颜色设置为天蓝色 */
+}
+#knowledge-table td {
+    text-align: left;
+}
+#knowledge-table th:nth-child(1),
+#knowledge-table td:nth-child(1) {
+    width: 8%; /* ID 列宽度较短 */
+}
+#knowledge-table th:nth-child(2),
+#knowledge-table td:nth-child(2),
+#knowledge-table th:nth-child(3),
+#knowledge-table td:nth-child(3) {
+    width: 15%; /* 名称和类型列宽度中等 */
+}
+#knowledge-table th:nth-child(4),
+#knowledge-table td:nth-child(4) {
+    width: 42%; /* 知识库说明列宽度较大 */
+}
+#knowledge-table th:nth-child(5),
+#knowledge-table td:nth-child(5) {
+    width: 20%; /* 操作列宽度适中 */
+    text-align: right; /* 操作按钮靠右对齐 */
+}
+
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #666;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2f54eb;
+}
+
+#knowledge-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#knowledge-table th, #knowledge-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+#knowledge-table th {
+    background-color: #fafbfc;
+    font-weight: 600;
+    color: #333;
+}
+
+.action-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-right: 5px;
+}
+
+.download-btn {
+    background-color: #52c41a;
+    color: white;
+}
+
+.delete-btn {
+    background-color: #e53935;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 50px 0;
+    color: #999;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.knowledge-btn, .back-btn {
+    padding: 8px 15px;
+    background-color: #2f54eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+}
+
+.back-btn {
+    background-color: #666;
+}
+
+
+/* 响应式适配 */
+@media (max-width: 992px) {
+    .app-main {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 576px) {
+    .app-header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .chat-history {
+        padding: 15px;
+    }
+
+    .message {
+        max-width: 100%;
+    }
+
+    .sidebar-content {
+        padding: 15px;
+    }
+}
+
+/* 新增：输入区域按钮布局 */
+.input-actions {
+    display: flex;
+    gap: 10px;
+}
+
+/* 可选：调整语音按钮颜色过渡 */
+#voice-btn {
+    transition: background-color 0.3s;
+}
+
+/* 历史记录侧边栏样式 */
+.history-sidebar {
+    width: 240px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    padding: 15px;
+}
+
+.session-list {
+    margin-top: 10px;
+}
+
+.session-item {
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;  /* 标题超出截断 */
+}
+
+.session-item:hover {
+    background: #f5f7fa;
+}
+
+.session-item .time {
+    font-size: 12px;
+    color: #666;
+    margin-left: 8px;
+}
+
+.empty-tip {
+    color: #999;
+    text-align: center;
+    padding: 20px;
+}

@@ -1,0 +1,2 @@
+# YOLOv8官方库 + 量化/推理依赖
+pip install ultralytics onnx onnxruntime onnxruntime-gpu opencv-python pillow

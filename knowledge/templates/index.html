@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库RAG交互助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: "Microsoft YaHei", sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+        }
+        .chat-header {
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .chat-header h3 {
+            color: #2c3e50;
+            margin: 0;
+            font-weight: 600;
+        }
+        .chat-container {
+            height: 500px;
+            overflow-y: auto;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #fafbfc;
+        }
+        /* 消息气泡样式 */
+        .message {
+            max-width: 80%;
+            margin-bottom: 20px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.8;
+        }
+        .message-user {
+            background-color: #3498db;
+            color: #fff;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 2px 5px rgba(52, 152, 219, 0.2);
+        }
+        .message-ai {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        /* 结构化内容样式 */
+        .message-content h3 {
+            font-size: 1.2em;
+            margin: 15px 0 10px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .message-content h4 {
+            font-size: 1.1em;
+            margin: 12px 0 8px;
+            color: #34495e;
+            font-weight: 500;
+        }
+        .message-content h5 {
+            font-size: 1em;
+            margin: 10px 0 6px;
+            color: #3498db;
+            font-weight: 500;
+        }
+        .message-content ul {
+            padding-left: 25px;
+            margin: 8px 0 15px;
+        }
+        .message-content li {
+            margin: 8px 0;
+            line-height: 1.8;
+        }
+        /* 图片样式 */
+        .message-img {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 8px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: block;
+        }
+        .message-img:hover {
+            transform: scale(1.02);
+        }
+        /* 连续图片容器 */
+        .img-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            justify-content: flex-start;
+        }
+        /* 视频样式 */
+        .message-video {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: block;
+        }
+        /* 输入区域样式 */
+        .input-group {
+            gap: 10px;
+        }
+        #queryInput {
+            border-radius: 25px;
+            padding: 12px 20px;
+        }
+        #sendBtn {
+            border-radius: 25px;
+            padding: 0 25px;
+            background-color: #3498db;
+            border: none;
+        }
+        #sendBtn:hover {
+            background-color: #2980b9;
+        }
+        /* 加载状态 */
+        .loading {
+            display: none;
+            align-items: center;
+            color: #3498db;
+        }
+        .loading i {
+            animation: spin 1s linear infinite;
+            margin-right: 5px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* 图片放大模态框 */
+        .img-modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1055;
+            cursor: zoom-out;
+        }
+        .img-modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="chat-header">
+            <h3><i class="bi bi-database-fill-gear me-2"></i>知识库RAG交互助手</h3>
+        </div>
+
+        <!-- 聊天内容容器 -->
+        <div class="chat-container" id="chatContainer">
+            <div class="message message-ai">
+                <div class="message-content">
+                    你好！我是知识库助手，可查询已上传的文档内容~
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-group">
+            <input type="text" id="queryInput" class="form-control" placeholder="请输入你的问题...">
+            <button id="sendBtn" class="btn btn-primary">
+                <i class="bi bi-send"></i> 发送
+            </button>
+            <div class="loading" id="loading">
+                <i class="bi bi-arrow-repeat"></i> 正在查询...
+            </div>
+        </div>
+    </div>
+
+    <!-- 引入Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+    <script>
+        const BACKEND_URL = "http://192.168.110.110:5174";
+        const chatContainer = document.getElementById('chatContainer');
+        const queryInput = document.getElementById('queryInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const loading = document.getElementById('loading');
+
+        sendBtn.addEventListener('click', sendQuery);
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendQuery();
+        });
+
+        /**
+         * 发送查询请求
+         */
+        async function sendQuery() {
+            const message = queryInput.value.trim();
+            if (!message) return;
+
+            queryInput.value = '';
+            addMessage('user', message);
+
+            loading.style.display = 'flex';
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/rag/query`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const parsedContent = parseContent(result.data.answer);
+                    addMessage('ai', parsedContent);
+                } else {
+                    addMessage('ai', `❌ ${result.message}`);
+                }
+            } catch (error) {
+                addMessage('ai', `❌ 网络异常，请重试`);
+                console.error('请求失败:', error);
+            } finally {
+                loading.style.display = 'none';
+                sendBtn.disabled = false;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+        /**
+         * 添加消息到聊天容器
+         */
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message message-${role}`;
+            messageDiv.innerHTML = `<div class="message-content">${content}</div>`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        /**
+         * 解析内容：彻底分离文字与图片，强制独立占行
+         */
+        function parseContent(content) {
+            if (!content) return '';
+
+            // ========== 1. 基础清理 ==========
+            // 去掉重复的开头标题
+            content = content.replace(/^参与纽胤文化宫业务操作流程\n/gm, '').trim();
+            // 合并多余换行，统一换行符
+            content = content.replace(/[\n\r]{2,}/g, '\n');
+            // 去掉图片之间的分隔符"|"
+            content = content.replace(/\[IMG_PLACEHOLDER_[a-f0-9-]+\]\s*\|\s*/g, (match) => match.replace(' | ', ''));
+
+            // ========== 2. 处理标题（强制单独占行+双换行分隔） ==========
+            // 一级标题（一、/二、/三、/四、）
+            content = content.replace(
+                /^(一|二|三|四)、(.*?)\n/gm,
+                (_, num, title) => `<h3>${num}、${title.trim()}</h3><br><br>`
+            );
+
+            // 二级标题（1. 完整视频教学步骤/图文操作教学步骤）
+            content = content.replace(
+                /^(1\. 完整视频教学步骤：|1\. 完整版视频教学步骤：|图文操作教学步骤：)\n/gm,
+                (_, title) => `<h4>${title.trim()}</h4><br><br>`
+            );
+
+            // 步骤标题（第一步：/第二步：/第三步：/第四步：）
+            content = content.replace(
+                /^第(一|二|三|四)步：(.*?)\n/gm,
+                (_, num, step) => `<h5>第${num}步：${step.trim()}</h5><br><br>`
+            );
+
+            // ========== 3. 处理列表项（强制单独占行+双换行分隔） ==========
+            // 一级列表（1.xxx/2.xxx 无缩进）
+            content = content.replace(
+                /^(\d+)\.\s+(.*?)\n/gm,
+                (_, num, item) => `<li>${num}. ${item.trim()}</li><br><br>`
+            );
+
+            // 子列表（有缩进的1.xxx/2.xxx，如购买方式下的子项）
+            content = content.replace(
+                /^\s*(\d+)\.\s+(.*?)\n/gm,
+                (_, num, item) => `<li>${num}. ${item.trim()}</li><br><br>`
+            );
+
+            // 无序号说明文字（转为符号列表）
+            content = content.replace(
+                /^([^\d\n\[]+?)\n/gm,
+                (_, item) => {
+                    // 过滤空行和纯空格
+                    if (item.trim() === '') return '';
+                    return `<li>• ${item.trim()}</li><br><br>`;
+                }
+            );
+
+            // 包裹列表项为ul容器，强化列表样式
+            content = content.replace(
+                /(<li>.*?<\/li><br><br>)+/gm,
+                (match) => `<ul>${match}</ul><br><br>`
+            );
+
+            // ========== 4. 处理视频（[xxx.mp4]格式，强制单独占行） ==========
+            content = content.replace(
+                /\[([^\[\]]+\.mp4)\]/g,
+                (_, fileName) => {
+                    const videoUrl = `${BACKEND_URL}/api/knowledge/video/${fileName}`;
+                    return `<br><br><div>
+                        <span>📹 视频教学：</span>
+                        <video class="message-video" controls>
+                            <source src="${videoUrl}" type="video/mp4">
+                            你的浏览器不支持视频播放
+                        </video>
+                    </div><br><br>`;
+                }
+            );
+
+            // ========== 5. 处理图片（最后处理，强制与文字分离） ==========
+            // 解析单个图片占位符，前置双换行确保分离
+            content = content.replace(
+                /\[IMG_PLACEHOLDER_([a-f0-9-]+)\]/g,
+                (_, id) => {
+                    const imgUrl = `${BACKEND_URL}/api/knowledge/image/${id}`;
+                    return `<br><br><img src="${imgUrl}" alt="操作步骤图" class="message-img" onclick="openImgModal('${imgUrl}')">`;
+                }
+            );
+
+            // 合并连续图片为同行容器（仍保持单独块）
+            content = content.replace(
+                /(<br><br><img\s+src=".*?"\s+alt="操作步骤图".*?>)+/g,
+                (match) => `<br><br><div class="img-group">${match.replace(/<br><br>/g, '')}</div>`
+            );
+
+            // ========== 6. 清理多余标签 ==========
+            // 去掉末尾多余的双换行
+            content = content.replace(/<br><br>$/, '');
+            // 去掉空的ul容器
+            content = content.replace(/<ul><\/ul>/g, '');
+            // 去掉连续的多组双换行
+            content = content.replace(/(<br><br>){3,}/g, '<br><br>');
+
+            return content;
+        }
+
+        /**
+         * 打开图片放大模态框
+         */
+        function openImgModal(imgUrl) {
+            // 先移除已存在的模态框（避免重复）
+            const oldBackdrop = document.querySelector('.img-modal-backdrop');
+            if (oldBackdrop) oldBackdrop.remove();
+
+            const backdrop = document.createElement('div');
+            backdrop.className = 'img-modal-backdrop';
+            
+            const img = document.createElement('img');
+            img.src = imgUrl;
+            img.className = 'img-modal-content';
+            // 图片加载失败兜底
+            img.onerror = () => {
+                img.src = 'https://via.placeholder.com/400x300?text=图片加载失败';
+                img.alt = '图片加载失败';
+            };
+
+            backdrop.appendChild(img);
+            // 点击模态框关闭
+            backdrop.onclick = () => backdrop.remove();
+            document.body.appendChild(backdrop);
+        }
+    </script>
+</body>
+</html>

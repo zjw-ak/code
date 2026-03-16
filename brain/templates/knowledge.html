@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库管理 - 类人脑记忆智能对话系统</title>
+    <style>
+        /* 全局重置与基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "Segoe UI", sans-serif;
+        }
+        :root {
+            --primary: #165DFF;
+            --primary-light: #36BFFA;
+            --secondary: #0F172A;
+            --dark: #0A0F1F;
+            --dark-light: #1E293B;
+            --muted: #64748B;
+            --light: #F8FAFC;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --hover-shadow: 0 12px 40px rgba(22, 93, 255, 0.15);
+            --transition: all 0.3s ease;
+        }
+        body {
+            background-color: var(--secondary);
+            color: var(--light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        button, textarea, input {
+            background: none;
+            border: none;
+            outline: none;
+            color: inherit;
+            font-family: inherit;
+        }
+        button {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        button:hover {
+            opacity: 0.8;
+        }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .rounded-lg { border-radius: 8px; }
+        .rounded-xl { border-radius: 12px; }
+        .shadow { box-shadow: var(--shadow); }
+        .hover-shadow:hover { box-shadow: var(--hover-shadow); }
+        .bg-dark { background-color: var(--dark); }
+        .bg-dark-light { background-color: var(--dark-light); }
+        .bg-primary-gradient { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); 
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .transition { transition: var(--transition); }
+
+        /* 导航栏样式 */
+        .navbar {
+            background-color: rgba(10, 15, 31, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(22, 93, 255, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            padding: 12px 0;
+        }
+        .navbar .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .navbar .logo i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .navbar .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .navbar .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        .navbar .nav-links a.active {
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .navbar .nav-links a:hover {
+            color: var(--primary);
+        }
+        .navbar .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: medium;
+        }
+
+        /* 主内容区样式 */
+        .main-content {
+            flex: 1;
+            padding: 24px 0;
+        }
+        .page-header {
+            margin-bottom: 24px;
+        }
+        .page-header h2 {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 8px;
+        }
+        .page-header p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* 知识库布局 */
+        .knowledge-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        /* 上传区域样式 */
+        .upload-section {
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .upload-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--light);
+        }
+        .upload-section h3 i {
+            color: var(--primary);
+        }
+        .upload-area {
+            border: 2px dashed rgba(22, 93, 255, 0.3);
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background-color: rgba(22, 93, 255, 0.1);
+        }
+        .upload-area i {
+            font-size: 48px;
+            color: rgba(22, 93, 255, 0.5);
+            margin-bottom: 12px;
+        }
+        .upload-area p {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .upload-area small {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .upload-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .form-group input {
+            padding: 12px;
+            border: 1px solid rgba(22, 93, 255, 0.2);
+            border-radius: 8px;
+            background-color: rgba(10, 15, 31, 0.8);
+            transition: var(--transition);
+        }
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1);
+        }
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .upload-btn:hover {
+            box-shadow: var(--hover-shadow);
+            transform: translateY(-2px);
+        }
+
+        /* 文档列表区域 */
+        .docs-section {
+            background-color: rgba(10, 15, 31, 0.5);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            height: fit-content;
+        }
+        .docs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .docs-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--light);
+        }
+        .docs-header h3 i {
+            color: var(--primary);
+        }
+        .search-box {
+            position: relative;
+            width: 200px;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 32px;
+            border: 1px solid rgba(22, 93, 255, 0.2);
+            border-radius: 8px;
+            background-color: rgba(10, 15, 31, 0.8);
+            font-size: 14px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .docs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .doc-card {
+            background-color: rgba(10, 15, 31, 0.8);
+            border: 1px solid rgba(22, 93, 255, 0.1);
+            border-radius: 8px;
+            padding: 16px;
+            transition: var(--transition);
+        }
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--hover-shadow);
+        }
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .doc-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .doc-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background-color: rgba(22, 93, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 20px;
+        }
+        .doc-meta h4 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .doc-meta p {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .doc-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .doc-actions button {
+            color: var(--muted);
+            padding: 4px;
+            border-radius: 4px;
+        }
+        .doc-actions button:hover {
+            color: var(--primary);
+            background-color: rgba(22, 93, 255, 0.1);
+        }
+        .doc-actions button.delete:hover {
+            color: #ef4444;
+        }
+        .doc-chunks {
+            margin-left: 52px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .chunk-item {
+            background-color: rgba(10, 15, 31, 0.5);
+            border-radius: 4px;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .chunk-item a {
+            font-size: 12px;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .chunk-item a:hover {
+            text-decoration: underline;
+        }
+        .show-more {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .show-more:hover {
+            color: var(--primary);
+        }
+
+        /* 底部样式 */
+        .footer {
+            background-color: rgba(10, 15, 31, 0.8);
+            border-top: 1px solid rgba(22, 93, 255, 0.2);
+            padding: 16px 0;
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: auto;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <header class="navbar">
+        <div class="container flex justify-between items-center">
+            <div class="logo">
+                <i class="fa-solid fa-brain"></i>
+                <h1 class="text-gradient">类人脑记忆智能对话系统</h1>
+            </div>
+            <nav class="nav-links">
+                <a href="/">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>对话</span>
+                </a>
+                <a href="/knowledge" class="active">
+                    <i class="fa-solid fa-database"></i>
+                    <span>知识库</span>
+                </a>
+                <div class="user-avatar">
+                    <span>U1</span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-content container">
+        <div class="page-header">
+            <h2>知识库管理</h2>
+            <p>上传、管理和检索你的文档知识库，支持TXT/PDF/DOCX格式</p>
+        </div>
+
+        <div class="knowledge-layout">
+            <!-- 左侧上传区域 -->
+            <section class="upload-section">
+                <h3>
+                    <i class="fa-solid fa-upload"></i>
+                    上传文档
+                </h3>
+                <div class="upload-area" id="upload-area">
+                    <input type="file" id="file-upload" class="hidden" accept=".txt,.pdf,.docx">
+                    <i class="fa-solid fa-file-arrow-up"></i>
+                    <p>点击或拖拽文件到此处上传</p>
+                    <small>支持格式：TXT、PDF、DOCX（最大100MB）</small>
+                </div>
+                <div class="upload-options">
+                    <div class="form-group">
+                        <label>文档版本</label>
+                        <input type="text" value="v1.0" id="doc-version">
+                    </div>
+                    <button class="upload-btn" id="upload-btn" disabled>
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>开始上传</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 右侧文档列表 -->
+            <section class="docs-section">
+                <div class="docs-header">
+                    <h3>
+                        <i class="fa-solid fa-folder-open"></i>
+                        已上传文档
+                    </h3>
+                    <div class="search-box">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" placeholder="搜索文档..." id="doc-search">
+                    </div>
+                </div>
+                <div class="docs-list scrollbar-hide" id="docs-list">
+                    <!-- 初始提示 -->
+                    <div style="text-align:center; padding:20px; color:var(--muted);">
+                        暂无上传文档，请先上传
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 类人脑记忆智能对话系统 | 基于RAG+艾宾浩斯记忆模型构建</p>
+        </div>
+    </footer>
+
+    <!-- 交互脚本 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const uploadArea = document.getElementById('upload-area');
+            const fileUpload = document.getElementById('file-upload');
+            const uploadBtn = document.getElementById('upload-btn');
+            const docVersion = document.getElementById('doc-version');
+            const docsList = document.getElementById('docs-list');
+            const docSearch = document.getElementById('doc-search');
+
+            // 初始化：加载已上传文档列表
+            loadDocuments();
+
+            // 点击上传区域选择文件
+            uploadArea.addEventListener('click', () => {
+                fileUpload.click();
+            });
+
+            // 拖拽上传
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--primary)';
+                uploadArea.style.backgroundColor = 'rgba(22, 93, 255, 0.1)';
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = 'rgba(22, 93, 255, 0.3)';
+                uploadArea.style.backgroundColor = 'transparent';
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'rgba(22, 93, 255, 0.3)';
+                uploadArea.style.backgroundColor = 'transparent';
+                if (e.dataTransfer.files.length) {
+                    fileUpload.files = e.dataTransfer.files;
+                    uploadBtn.disabled = false;
+                }
+            });
+
+            // 选择文件后启用上传按钮
+            fileUpload.addEventListener('change', () => {
+                if (fileUpload.files.length) {
+                    uploadBtn.disabled = false;
+                }
+            });
+
+            // 真实上传逻辑
+            uploadBtn.addEventListener('click', async () => {
+                if (!fileUpload.files.length) return;
+                
+                const formData = new FormData();
+                formData.append('file', fileUpload.files[0]);
+                formData.append('user_id', 'user_001');
+                formData.append('version', docVersion.value || 'v1.0');
+
+                // 更新按钮状态
+                uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>上传中...</span>';
+                uploadBtn.disabled = true;
+
+                try {
+                    const response = await fetch('/api/document/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const data = await response.json();
+
+                    if (data.code === 200) {
+                        uploadBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>上传成功</span>';
+                        // 重新加载文档列表
+                        setTimeout(() => {
+                            loadDocuments();
+                            fileUpload.value = '';
+                            uploadBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>开始上传</span>';
+                        }, 1500);
+                    } else {
+                        throw new Error(data.msg || '上传失败');
+                    }
+                } catch (error) {
+                    uploadBtn.innerHTML = '<i class="fa-solid fa-exclamation-triangle"></i> <span>上传失败</span>';
+                    alert(`上传错误：${error.message}`);
+                    setTimeout(() => {
+                        uploadBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>开始上传</span>';
+                        uploadBtn.disabled = false;
+                    }, 2000);
+                }
+            });
+
+            // 搜索文档
+            docSearch.addEventListener('input', (e) => {
+                const keyword = e.target.value.trim().toLowerCase();
+                const docCards = docsList.querySelectorAll('.doc-card');
+                docCards.forEach(card => {
+                    const docName = card.querySelector('.doc-meta h4').textContent.toLowerCase();
+                    card.style.display = docName.includes(keyword) || keyword === '' ? 'block' : 'none';
+                });
+            });
+
+            // 加载文档列表
+            async function loadDocuments() {
+                try {
+                    const response = await fetch('/api/documents?user_id=user_001');
+                    const data = await response.json();
+                    if (data.code === 200 && data.data.length) {
+                        renderDocList(data.data);
+                    } else {
+                        docsList.innerHTML = '<div style="text-align:center; padding:20px; color:var(--muted);">暂无上传文档</div>';
+                    }
+                } catch (error) {
+                    docsList.innerHTML = '<div style="text-align:center; padding:20px; color:#ef4444;">加载失败，请刷新重试</div>';
+                    console.error('加载文档失败：', error);
+                }
+            }
+
+            // 渲染文档列表
+            function renderDocList(documents) {
+                docsList.innerHTML = '';
+                documents.forEach(doc => {
+                    // 文档图标
+                    let docIcon = 'fa-file-text';
+                    if (doc.file_type === 'pdf') docIcon = 'fa-file-pdf';
+                    if (doc.file_type === 'docx') docIcon = 'fa-file-word';
+
+                    // 格式化文件大小
+                    const fileSize = formatFileSize(doc.file_size);
+
+                    // 格式化上传时间
+                    const uploadTime = new Date(doc.upload_time).toLocaleDateString('zh-CN', {
+                        year: 'numeric',
+                        month: '2-digit',
+                        day: '2-digit'
+                    });
+
+                    // 创建文档卡片
+                    const docCard = document.createElement('div');
+                    docCard.className = 'doc-card transition hover-shadow';
+                    docCard.innerHTML = `
+                        <div class="doc-header">
+                            <div class="doc-info">
+                                <div class="doc-icon">
+                                    <i class="fa-solid ${docIcon}"></i>
+                                </div>
+                                <div class="doc-meta">
+                                    <h4>${doc.file_name}</h4>
+                                    <p>v1.0 · ${uploadTime} · ${fileSize} · ${doc.chunk_count}个切片</p>
+                                </div>
+                            </div>
+                            <div class="doc-actions">
+                                <button title="下载文档" onclick="downloadDoc(${doc.doc_id})">
+                                    <i class="fa-solid fa-download"></i>
+                                </button>
+                                <button class="delete" title="删除文档" onclick="deleteDoc(${doc.doc_id}, this)">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="doc-chunks" id="chunks-${doc.doc_id}">
+                            ${renderDocChunks(doc.doc_id, doc.chunk_count, doc.chunks)}
+                            <div class="show-more" onclick="toggleChunks(this, ${doc.doc_id})">
+                                查看全部${doc.chunk_count}个切片 <i class="fa-solid fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    `;
+                    docsList.appendChild(docCard);
+                });
+            }
+
+            // 渲染文档切片（默认前2个）
+            function renderDocChunks(docId, chunkCount, chunks) {
+                let chunksHtml = '';
+                const showCount = Math.min(2, chunkCount);
+                
+                for (let i = 0; i < showCount; i++) {
+                    const chunk = chunks[i] || { content_summary: '加载中...', mem_id: i };
+                    chunksHtml += `
+                        <div class="chunk-item">
+                            <span>切片 ${i+1}/${chunkCount}：${chunk.content_summary || '无摘要'}</span>
+                            <a href="javascript:downloadChunk(${chunk.mem_id || (docId + '_' + i)})">查看/下载</a>
+                        </div>
+                    `;
+                }
+                return chunksHtml;
+            }
+
+            // 全局函数：切换切片展开/收起
+            window.toggleChunks = async function(el, docId) {
+                const chunkContainer = document.getElementById(`chunks-${docId}`);
+                const isExpanded = el.innerHTML.includes('chevron-up');
+                const chunkCount = parseInt(el.textContent.match(/\d+/)[0]);
+
+                if (isExpanded) {
+                    // 收起：只显示前2个
+                    el.innerHTML = `查看全部${chunkCount}个切片 <i class="fa-solid fa-chevron-down"></i>`;
+                    const allChunks = chunkContainer.querySelectorAll('.chunk-item');
+                    allChunks.forEach((chunk, index) => {
+                        if (index >= 2) chunk.style.display = 'none';
+                    });
+                } else {
+                    // 展开：加载所有切片
+                    el.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 加载中...';
+                    try {
+                        const response = await fetch(`/api/document/${docId}/chunks?user_id=user_001`);
+                        const data = await response.json();
+                        
+                        if (data.code === 200) {
+                            let chunksHtml = '';
+                            data.data.forEach((chunk, index) => {
+                                chunksHtml += `
+                                    <div class="chunk-item">
+                                        <span>切片 ${index+1}/${chunkCount}：${chunk.content_summary || '无摘要'}</span>
+                                        <a href="javascript:downloadChunk(${chunk.mem_id})">查看/下载</a>
+                                    </div>
+                                `;
+                            });
+                            
+                            el.innerHTML = `收起切片 <i class="fa-solid fa-chevron-up"></i>`;
+                            chunkContainer.innerHTML = chunksHtml + el.outerHTML;
+                        }
+                    } catch (error) {
+                        el.innerHTML = `加载失败 <i class="fa-solid fa-exclamation-triangle"></i>`;
+                        console.error('加载切片失败：', error);
+                    }
+                }
+            };
+
+            // 全局函数：下载文档
+            window.downloadDoc = async function(docId) {
+                try {
+                    const response = await fetch(`/api/document/${docId}/download`, {
+                        method: 'GET'
+                    });
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `文档_${docId}.pdf`; // 后端会返回正确文件名
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    } else {
+                        const data = await response.json();
+                        alert('下载失败：' + data.msg);
+                    }
+                } catch (error) {
+                    alert('下载失败：' + error.message);
+                }
+            };
+
+            // 全局函数：下载切片
+            window.downloadChunk = async function(memId) {
+                try {
+                    const response = await fetch(`/api/memory/${memId}/download`, {
+                        method: 'GET'
+                    });
+                    
+                    if (response.ok) {
+                        const blob = await response.blob();
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `切片_${memId}.txt`;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    } else {
+                        const data = await response.json();
+                        alert('切片下载失败：' + data.msg);
+                    }
+                } catch (error) {
+                    alert('切片下载失败：' + error.message);
+                }
+            };
+
+            // 全局函数：删除文档
+            window.deleteDoc = async function(docId, el) {
+                if (!confirm('确定删除该文档吗？删除后无法恢复！')) return;
+                
+                try {
+                    const response = await fetch(`/api/document/${docId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ user_id: 'user_001' })
+                    });
+                    
+                    const data = await response.json();
+                    if (data.code === 200) {
+                        el.closest('.doc-card').remove();
+                        if (docsList.children.length === 0) {
+                            docsList.innerHTML = '<div style="text-align:center; padding:20px; color:var(--muted);">暂无上传文档</div>';
+                        }
+                        alert('删除成功');
+                    } else {
+                        throw new Error(data.msg || '删除失败');
+                    }
+                } catch (error) {
+                    alert('删除错误：' + error.message);
+                }
+            };
+
+            // 工具函数：格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+        });
+    </script>
+</body>
+</html>
